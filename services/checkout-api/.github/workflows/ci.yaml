@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Helm lint
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          helm lint chart
+      - name: Build image
+        run: docker build -t "ghcr.io/acme/checkout-api:${{ github.sha }}" .
+
+  golden-path:
+    uses: acme/golden-path-platform/.github/workflows/service-golden-path.yaml@v1
+    with:
+      service-path: .

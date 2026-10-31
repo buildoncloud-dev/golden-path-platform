@@ -1,0 +1,48 @@
+# Service level objectives for ${{ values.name }}.
+# The scorecard requires: window, indicator.good, indicator.total,
+# objectives.availability.target and at least one burn-rate alert.
+service: ${{ values.name }}
+owner: ${{ values.owner }}
+tier: ${{ values.tier }}
+window: ${{ values.slo_window }}
+
+indicator:
+  type: ratio
+  good: sum(rate(golden_path_http_requests_total{service="${{ values.name }}",status!~"5.."}[5m]))
+  total: sum(rate(golden_path_http_requests_total{service="${{ values.name }}"}[5m]))
+
+objectives:
+  availability:
+    target: ${{ values.slo_availability }}
+    unit: percent
+    description: non-5xx share of requests over the rolling window
+  latency_p95:
+    target: ${{ values.slo_latency_p95_ms }}
+    unit: ms
+    description: p95 server-side latency, measured at the ingress
+
+# Multi-window, multi-burn-rate. A fast burn pages; a slow burn opens a ticket.
+burn_rate_alerts:
+  - name: ${{ values.name }}FastBurn
+    severity: page
+    short_window: 5m
+    long_window: 1h
+    burn_rate: 14.4
+    error_budget_consumed: 2
+  - name: ${{ values.name }}SlowBurn
+    severity: ticket
+    short_window: 30m
+    long_window: 6h
+    burn_rate: 6
+    error_budget_consumed: 5
+  - name: ${{ values.name }}LatencyBurn
+    severity: ticket
+    metric: latency_p95
+    short_window: 10m
+    long_window: 2h
+    burn_rate: 3
+
+error_budget_policy:
+  freeze_releases_at: 50
+  escalate_to: ${{ values.owner }}
+  runbook: docs/runbook.md

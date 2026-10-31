@@ -1,0 +1,16 @@
+# Canonical kind cluster shape for the golden path demo.
+# scripts/demo.py substitutes __WORKSPACE_DEMO_DIR__ with the absolute path of
+# .demo/ and writes the result to .demo/cluster.yaml, so the repository itself
+# stays machine independent.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: golden-path
+nodes:
+  - role: control-plane
+    extraMounts:
+      # ArgoCD has to read the gitops repo from somewhere. Instead of exposing a
+      # host port into the cluster (which is fragile behind Docker Desktop), the
+      # demo mounts the repo directory into the node and serves it from a pod.
+      - hostPath: "__WORKSPACE_DEMO_DIR__"
+        containerPath: /gp-gitops
+        readOnly: false

@@ -1,0 +1,35 @@
+name: service-golden-path
+# Reusable workflow every scaffolded service calls from its own ci.yaml.
+# The service cannot weaken the rules: they live in the platform repo.
+
+on:
+  workflow_call:
+    inputs:
+      service-path:
+        description: Path to the service inside the calling repository
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  golden-path:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: acme/golden-path-platform
+          path: .platform
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Runbook contract
+        run: python .platform/tools/runbook_lint.py "${{ inputs.service-path }}/docs/runbook.md"
+
+      - name: Scorecard (strict: warnings are failures)
+        run: python .platform/tools/scorecard.py "${{ inputs.service-path }}" --strict

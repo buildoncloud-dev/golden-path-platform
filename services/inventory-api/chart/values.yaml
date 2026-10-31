@@ -1,0 +1,25 @@
+# inventory-api is the oldest service on the platform and has not been migrated
+# to the current golden path yet: no probes, no resource limits, no OTEL env.
+# The scorecard reports those as recommended gaps (PLAT-441) instead of hiding
+# them, which is exactly what the platform wants from a maturity report.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/acme/inventory-api
+  tag: "1.8.4"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+env:
+  - name: SERVICE_NAME
+    value: inventory-api
+  - name: RESERVATION_HOLD_SECONDS
+    value: "600"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: /metrics

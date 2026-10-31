@@ -1,0 +1,48 @@
+# Golden Path Platform
+
+> Self-service path for shipping a service safely: a Backstage-format template
+> renders app, Dockerfile, Helm chart, CI, ArgoCD Application, OpenTelemetry
+> wiring, SLO and runbook, then a scorecard gate refuses unoperable output.
+> Runs entirely locally (kind + Docker + ArgoCD). No cloud, no Backstage install.
+
+Key facts an agent needs before acting:
+
+- `template.yaml` is the contract; `skeleton/` is what gets rendered; never edit
+  a generated service to fix a platform rule.
+- `python tools/scaffold.py new --name <svc>` renders and gates. It exits 2 when
+  the scorecard's required checks fail.
+- `make demo` proves the whole path (scaffold → kind → ArgoCD → /healthz →
+  scorecard). `make demo-local` is the no-docker subset CI runs.
+- Required checks: owner, SLO, runbook. Recommended: probes, limits, OTEL, CI,
+  ArgoCD. `--strict` promotes recommended to blocking.
+
+## Docs
+
+- [README.md](README.md): architecture, scorecard semantics, production plan
+- [AGENTS.md](AGENTS.md): invariants, recipes, demo troubleshooting
+- [template.yaml](template.yaml): parameters, defaults, scaffolder steps
+
+## Tools
+
+- [tools/scaffold.py](tools/scaffold.py): renders the template, writes `.golden-path/receipt.json`, runs the gate
+- [tools/scorecard.py](tools/scorecard.py): 8 checks, table/markdown/json output
+- [tools/runbook_lint.py](tools/runbook_lint.py): runbook contract validator
+- [tools/miniyaml.py](tools/miniyaml.py): stdlib YAML subset reader used by the tools
+- [scripts/demo.py](scripts/demo.py): end-to-end orchestrator (kind, ArgoCD, verification)
+
+## Contracts
+
+- [skeleton/slo/slo.yaml](skeleton/slo/slo.yaml): SLO shape (indicator, objectives, burn-rate alerts)
+- [skeleton/docs/runbook.md](skeleton/docs/runbook.md): runbook shape (frontmatter, sections, rollback)
+- [platform/argocd/repo-secret.yaml](platform/argocd/repo-secret.yaml): how the demo registers the gitops repo
+
+## Services
+
+- [services/checkout-api/docs/runbook.md](services/checkout-api/docs/runbook.md): p1, complete, 99.95% objective
+- [services/payments-api/docs/runbook.md](services/payments-api/docs/runbook.md): p1, PSP boundary, 99.99% objective
+- [services/inventory-api/docs/runbook.md](services/inventory-api/docs/runbook.md): p2, legacy: no probes, no limits, no OTEL
+
+## Optional
+
+- [catalog/all.yaml](catalog/all.yaml): Backstage Location for the template and the three services
+- [.github/workflows/golden-path.yaml](.github/workflows/golden-path.yaml): platform CI (lint, scorecard, scaffold smoke test, helm lint)

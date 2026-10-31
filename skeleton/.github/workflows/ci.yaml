@@ -1,0 +1,37 @@
+name: ci
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Byte-compile
+        run: python -m compileall -q src
+      - name: Helm lint
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          helm lint chart
+      - name: Build image
+        run: docker build -t "${{ github.repository }}:${{ github.sha }}" .
+
+  golden-path:
+    # Reusable platform workflow: runbook lint + scorecard + manifest diff.
+    # The platform repo owns the rules; this service cannot opt out of them.
+    uses: acme/golden-path-platform/.github/workflows/service-golden-path.yaml@v1
+    with:
+      service-path: .

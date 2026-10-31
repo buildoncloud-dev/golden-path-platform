@@ -1,0 +1,29 @@
+service: inventory-api
+owner: group:supply-chain
+tier: p2
+window: 28d
+
+indicator:
+  type: ratio
+  good: sum(rate(golden_path_http_requests_total{service="inventory-api",status!~"5.."}[5m]))
+  total: sum(rate(golden_path_http_requests_total{service="inventory-api"}[5m]))
+
+objectives:
+  availability:
+    target: 99.5
+    unit: percent
+  latency_p95:
+    target: 600
+    unit: ms
+
+burn_rate_alerts:
+  - name: InventoryFastBurn
+    severity: ticket
+    short_window: 10m
+    long_window: 2h
+    burn_rate: 14.4
+
+error_budget_policy:
+  freeze_releases_at: 50
+  escalate_to: group:supply-chain
+  runbook: docs/runbook.md

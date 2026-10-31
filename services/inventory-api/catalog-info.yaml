@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: inventory-api
+  description: Warehouse stock levels and reservation holds
+  annotations:
+    argocd/app-name: inventory-api
+    backstage.io/kubernetes-id: inventory-api
+    backstage.io/kubernetes-namespace: golden-path
+    golden-path.io/template: golden-path-service
+    golden-path.io/template-version: "1.1.0"
+    golden-path.io/owner-slug: supply-chain
+    golden-path.io/tier: p2
+  tags:
+    - golden-path
+    - p2
+  links:
+    - title: Runbook
+      url: ./docs/runbook.md
+    - title: SLO
+      url: ./slo/slo.yaml
+spec:
+  type: service
+  lifecycle: production
+  owner: group:supply-chain
+  system: commerce

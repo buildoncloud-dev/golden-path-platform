@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: checkout-api
+  description: Cart validation and order placement for the storefront
+  annotations:
+    argocd/app-name: checkout-api
+    backstage.io/kubernetes-id: checkout-api
+    backstage.io/kubernetes-namespace: golden-path
+    golden-path.io/template: golden-path-service
+    golden-path.io/template-version: "1.2.0"
+    golden-path.io/owner-slug: payments
+    golden-path.io/tier: p1
+  tags:
+    - golden-path
+    - p1
+  links:
+    - title: Runbook
+      url: ./docs/runbook.md
+    - title: SLO
+      url: ./slo/slo.yaml
+spec:
+  type: service
+  lifecycle: production
+  owner: group:payments
+  system: commerce

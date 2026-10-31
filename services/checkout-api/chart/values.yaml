@@ -1,0 +1,49 @@
+replicaCount: 4
+
+image:
+  repository: ghcr.io/acme/checkout-api
+  tag: "2.11.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    failureThreshold: 3
+  readiness:
+    path: /readyz
+    initialDelaySeconds: 3
+    periodSeconds: 5
+    failureThreshold: 3
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 512Mi
+
+env:
+  - name: SERVICE_NAME
+    value: checkout-api
+  - name: CART_TTL_SECONDS
+    value: "900"
+  - name: OTEL_SERVICE_NAME
+    value: checkout-api
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: http://otel-collector.observability.svc.cluster.local:4318
+  - name: OTEL_TRACES_SAMPLER_ARG
+    value: "0.15"
+  - name: OTEL_RESOURCE_ATTRIBUTES
+    value: deployment.environment=prod,service.namespace=commerce,owner=payments,tier=p1
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: /metrics

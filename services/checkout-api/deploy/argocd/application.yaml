@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: checkout-api
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/acme/golden-path-gitops
+    targetRevision: main
+    path: services/checkout-api/chart
+    helm:
+      releaseName: checkout-api
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: golden-path
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

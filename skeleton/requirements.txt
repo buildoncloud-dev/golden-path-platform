@@ -1,0 +1,6 @@
+# The skeleton is stdlib-only on purpose: the image builds with no package index,
+# which keeps CI fast and the offline demo possible.
+#
+# When the service needs the OpenTelemetry SDK, uncomment and pin:
+# opentelemetry-sdk==1.27.0
+# opentelemetry-exporter-otlp-proto-http==1.27.0

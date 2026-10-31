@@ -1,0 +1,65 @@
+# Chart values for ${{ values.name }}.
+# The platform scorecard reads this file: probes, resources and the OTEL_* env
+# block are the contract. Removing any of them fails the scorecard.
+replicaCount: ${{ values.replicas }}
+
+image:
+  repository: ${{ values.image_repository }}/${{ values.name }}
+  tag: "${{ values.image_tag }}"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: ${{ values.port }}
+
+# Probes are not optional on the golden path.
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    failureThreshold: 3
+  readiness:
+    path: /readyz
+    initialDelaySeconds: 3
+    periodSeconds: 5
+    failureThreshold: 3
+
+resources:
+  requests:
+    cpu: ${{ values.cpu_request }}
+    memory: ${{ values.mem_request }}
+  limits:
+    cpu: ${{ values.cpu_limit }}
+    memory: ${{ values.mem_limit }}
+
+env:
+  - name: SERVICE_NAME
+    value: ${{ values.name }}
+  - name: SERVICE_VERSION
+    value: "${{ values.image_tag }}"
+  - name: OTEL_SERVICE_NAME
+    value: ${{ values.name }}
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: http://otel-collector.observability.svc.cluster.local:4318
+  - name: OTEL_TRACES_SAMPLER_ARG
+    value: "0.10"
+  - name: OTEL_RESOURCE_ATTRIBUTES
+    value: deployment.environment=dev,service.namespace=${{ values.system }},owner=${{ values.owner_slug }},tier=${{ values.tier }}
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "${{ values.port }}"
+  prometheus.io/path: /metrics
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  fsGroup: 65532
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL

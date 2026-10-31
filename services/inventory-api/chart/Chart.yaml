@@ -1,0 +1,8 @@
+apiVersion: v2
+name: inventory-api
+description: Helm chart for inventory-api
+type: application
+version: 0.9.3
+appVersion: "1.8.4"
+maintainers:
+  - name: supply-chain

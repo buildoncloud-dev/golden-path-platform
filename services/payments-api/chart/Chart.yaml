@@ -1,0 +1,8 @@
+apiVersion: v2
+name: payments-api
+description: Helm chart for payments-api
+type: application
+version: 2.0.1
+appVersion: "3.4.1"
+maintainers:
+  - name: payments

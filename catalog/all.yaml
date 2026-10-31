@@ -1,0 +1,13 @@
+# Backstage catalog locations. One template, plus the services already on the
+# golden path. Register this file as a single Location in app-config.yaml.
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: golden-path-catalog
+  description: The golden path template and the services built from it
+spec:
+  targets:
+    - ./template.yaml
+    - ./services/checkout-api/catalog-info.yaml
+    - ./services/payments-api/catalog-info.yaml
+    - ./services/inventory-api/catalog-info.yaml

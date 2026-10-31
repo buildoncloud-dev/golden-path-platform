@@ -1,0 +1,34 @@
+service: payments-api
+owner: group:payments
+tier: p1
+window: 28d
+
+indicator:
+  type: ratio
+  good: sum(rate(golden_path_http_requests_total{service="payments-api",status!~"5.."}[5m]))
+  total: sum(rate(golden_path_http_requests_total{service="payments-api"}[5m]))
+
+objectives:
+  availability:
+    target: 99.99
+    unit: percent
+  latency_p95:
+    target: 400
+    unit: ms
+
+burn_rate_alerts:
+  - name: PaymentsFastBurn
+    severity: page
+    short_window: 5m
+    long_window: 1h
+    burn_rate: 14.4
+  - name: PaymentsSlowBurn
+    severity: ticket
+    short_window: 30m
+    long_window: 6h
+    burn_rate: 6
+
+error_budget_policy:
+  freeze_releases_at: 10
+  escalate_to: group:payments
+  runbook: docs/runbook.md

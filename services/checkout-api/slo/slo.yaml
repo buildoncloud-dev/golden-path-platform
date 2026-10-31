@@ -1,0 +1,40 @@
+service: checkout-api
+owner: group:payments
+tier: p1
+window: 28d
+
+indicator:
+  type: ratio
+  good: sum(rate(golden_path_http_requests_total{service="checkout-api",status!~"5.."}[5m]))
+  total: sum(rate(golden_path_http_requests_total{service="checkout-api"}[5m]))
+
+objectives:
+  availability:
+    target: 99.95
+    unit: percent
+  latency_p95:
+    target: 250
+    unit: ms
+
+burn_rate_alerts:
+  - name: CheckoutFastBurn
+    severity: page
+    short_window: 5m
+    long_window: 1h
+    burn_rate: 14.4
+  - name: CheckoutSlowBurn
+    severity: ticket
+    short_window: 30m
+    long_window: 6h
+    burn_rate: 6
+  - name: CheckoutLatencyBurn
+    severity: ticket
+    metric: latency_p95
+    short_window: 10m
+    long_window: 2h
+    burn_rate: 3
+
+error_budget_policy:
+  freeze_releases_at: 25
+  escalate_to: group:payments
+  runbook: docs/runbook.md

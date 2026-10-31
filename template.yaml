@@ -1,0 +1,184 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: golden-path-service
+  title: Golden Path Service
+  description: >-
+    Creates a production-shaped service: skeleton, Dockerfile, Helm chart,
+    GitHub Actions pipeline, ArgoCD Application, OpenTelemetry wiring, SLO and
+    an incident runbook - and refuses to finish unless the new service passes
+    the platform scorecard.
+  tags:
+    - golden-path
+    - kubernetes
+    - python
+    - recommended
+  annotations:
+    golden-path.io/template-version: "1.3.0"
+    golden-path.io/computed-values: "owner_slug, today"
+    backstage.io/techdocs-ref: dir:.
+spec:
+  owner: group:platform
+  type: service
+  parameters:
+    - title: Service identity
+      required:
+        - name
+        - owner
+        - description
+      properties:
+        name:
+          type: string
+          title: Service name
+          description: DNS-safe, lowercase, used for every resource name.
+          pattern: "^[a-z][a-z0-9-]{2,30}$"
+          ui:autofocus: true
+        owner:
+          type: string
+          title: Owning team
+          description: Backstage entity reference, for example group:payments.
+          default: group:platform
+          ui:field: OwnerPicker
+        description:
+          type: string
+          title: One-line description
+          default: A service created from the golden path
+        system:
+          type: string
+          title: System
+          default: golden-path
+        lifecycle:
+          type: string
+          title: Lifecycle
+          default: experimental
+          enum:
+            - experimental
+            - production
+        tier:
+          type: string
+          title: Criticality tier
+          description: p1 pages a human, p3 is best effort.
+          default: p2
+          enum:
+            - p1
+            - p2
+            - p3
+    - title: Runtime
+      properties:
+        port:
+          type: integer
+          default: 8080
+        replicas:
+          type: integer
+          default: 2
+        image_repository:
+          type: string
+          description: Registry path; the service name is appended.
+          default: ghcr.io/acme
+        image_tag:
+          type: string
+          default: "0.1.0"
+    - title: Resources
+      properties:
+        cpu_request:
+          type: string
+          default: 100m
+        cpu_limit:
+          type: string
+          default: 500m
+        mem_request:
+          type: string
+          default: 128Mi
+        mem_limit:
+          type: string
+          default: 256Mi
+    - title: Reliability
+      properties:
+        slo_availability:
+          type: number
+          title: Availability objective (percent)
+          default: 99.9
+        slo_latency_p95_ms:
+          type: number
+          title: Latency objective (p95, ms)
+          default: 300
+        slo_window:
+          type: string
+          default: 28d
+    - title: Delivery
+      properties:
+        namespace:
+          type: string
+          description: Kubernetes namespace the workload runs in.
+          default: golden-path
+        argocd_namespace:
+          type: string
+          default: argocd
+        gitops_repo_url:
+          type: string
+          description: Git repository that ArgoCD watches.
+          default: https://github.com/acme/golden-path-gitops
+        gitops_revision:
+          type: string
+          default: main
+        publish:
+          type: boolean
+          title: Publish to GitHub
+          default: false
+  steps:
+    - id: fetch
+      name: Render the service skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        targetPath: .
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          owner: ${{ parameters.owner }}
+          system: ${{ parameters.system }}
+          lifecycle: ${{ parameters.lifecycle }}
+          tier: ${{ parameters.tier }}
+          port: ${{ parameters.port }}
+          replicas: ${{ parameters.replicas }}
+          image_repository: ${{ parameters.image_repository }}
+          image_tag: ${{ parameters.image_tag }}
+          cpu_request: ${{ parameters.cpu_request }}
+          cpu_limit: ${{ parameters.cpu_limit }}
+          mem_request: ${{ parameters.mem_request }}
+          mem_limit: ${{ parameters.mem_limit }}
+          slo_availability: ${{ parameters.slo_availability }}
+          slo_latency_p95_ms: ${{ parameters.slo_latency_p95_ms }}
+          slo_window: ${{ parameters.slo_window }}
+          namespace: ${{ parameters.namespace }}
+          argocd_namespace: ${{ parameters.argocd_namespace }}
+          gitops_repo_url: ${{ parameters.gitops_repo_url }}
+          gitops_revision: ${{ parameters.gitops_revision }}
+    - id: scorecard
+      name: Score the new service against the golden path
+      action: golden-path:scorecard
+      input:
+        path: .
+        failOn: required
+    - id: register
+      name: Register in the software catalog
+      action: catalog:register
+      input:
+        catalogInfoPath: ./catalog-info.yaml
+    - id: publish
+      name: Open a repository
+      action: publish:github
+      if: ${{ parameters.publish }}
+      input:
+        repoUrl: github.com?owner=acme&repo=${{ parameters.name }}
+        defaultBranch: main
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps.publish.output.remoteUrl }}
+      - title: Open in ArgoCD
+        url: https://argocd.example.com/applications/${{ parameters.name }}
+      - title: Runbook
+        url: ./docs/runbook.md
+      - title: Scorecard
+        url: ./scorecard.md

@@ -1,0 +1,28 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.name }}
+  description: ${{ values.description }}
+  annotations:
+    argocd/app-name: ${{ values.name }}
+    backstage.io/kubernetes-id: ${{ values.name }}
+    backstage.io/kubernetes-namespace: ${{ values.namespace }}
+    golden-path.io/template: golden-path-service
+    golden-path.io/template-version: "1.3.0"
+    golden-path.io/owner-slug: ${{ values.owner_slug }}
+    golden-path.io/tier: ${{ values.tier }}
+  tags:
+    - golden-path
+    - ${{ values.tier }}
+  links:
+    - title: Runbook
+      url: ./docs/runbook.md
+    - title: SLO
+      url: ./slo/slo.yaml
+    - title: Scorecard
+      url: ./scorecard.md
+spec:
+  type: service
+  lifecycle: ${{ values.lifecycle }}
+  owner: ${{ values.owner }}
+  system: ${{ values.system }}

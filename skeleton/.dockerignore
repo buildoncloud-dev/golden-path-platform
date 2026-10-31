@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+chart
+deploy
+docs
+slo
+**/__pycache__
+**/*.pyc
+*.md

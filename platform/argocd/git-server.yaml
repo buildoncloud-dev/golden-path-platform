@@ -1,0 +1,79 @@
+# Serves the demo gitops repository to ArgoCD over the smart git:// protocol.
+#
+# Two failed attempts are baked into this file:
+#   1. alpine/git:latest as-is -> `git: 'daemon' is not a git command`
+#      (Alpine splits git-daemon into its own package).
+#   2. a static python http.server over the bare repo -> dumb HTTP works for
+#      `git ls-remote` and a plain clone, but ArgoCD fetches by commit SHA, which
+#      dumb HTTP cannot serve: "unexpected EOF" during GenerateManifest.
+#
+# Hence: a locally built image (platform/git-server/Dockerfile) that has
+# git-daemon, loaded into kind by scripts/demo.py.
+#
+# __GIT_HOST_PATH__ is the path inside the kind node that scripts/demo.py mounts
+# from the host (.demo/ -> /gp-gitops).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitops
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: git-daemon
+  namespace: gitops
+  labels:
+    app: git-daemon
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: git-daemon
+  template:
+    metadata:
+      labels:
+        app: git-daemon
+    spec:
+      containers:
+        - name: git
+          image: golden-path/git-daemon:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: git
+              containerPort: 9418
+          readinessProbe:
+            tcpSocket:
+              port: 9418
+            initialDelaySeconds: 1
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: repos
+              mountPath: /srv
+              readOnly: true
+      volumes:
+        - name: repos
+          hostPath:
+            path: __GIT_HOST_PATH__
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: git-daemon
+  namespace: gitops
+  labels:
+    app: git-daemon
+spec:
+  selector:
+    app: git-daemon
+  ports:
+    - name: git
+      port: 9418
+      targetPort: 9418
