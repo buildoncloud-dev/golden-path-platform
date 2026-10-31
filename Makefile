@@ -4,7 +4,10 @@
 #   make demo-local  same but without docker/kind (fast, CI-safe)
 #
 # Every target is a thin wrapper around a stdlib-only Python tool in tools/, so
-# the same command works on a laptop, in CI, and inside a container.
+# the same command works on a laptop, in CI, and inside a container. Echo lines
+# avoid quotes and blank-line tricks because GNU make on Windows runs them
+# through cmd.exe, where `echo "x"` prints the quotes and `echo` prints
+# "ECHO is on.".
 
 PY ?= python
 SERVICE ?= demo-api
@@ -17,21 +20,21 @@ SCORECARD = $(PY) tools/scorecard.py
 .PHONY: help demo demo-local scaffold scorecard runbooks check describe down clean
 
 help:
-	@echo "golden-path-platform"
-	@echo ""
-	@echo "  make demo         scaffold -> kind -> ArgoCD -> scorecard (slow, ~5 min)"
-	@echo "  make demo-local   scaffold -> scorecard -> runbook lint, no cluster"
-	@echo ""
-	@echo "  make scaffold     scaffold services/$(SERVICE) from template.yaml"
-	@echo "  make describe     print the template parameters and steps"
-	@echo "  make scorecard    pass/fail table for every service"
-	@echo "  make runbooks     lint every runbook (fails CI on drift)"
-	@echo "  make check        runbooks + scorecard, the gate CI runs"
-	@echo ""
-	@echo "  make down         delete the kind cluster"
-	@echo "  make clean        remove .demo and the scaffolded demo service"
-	@echo ""
-	@echo "  KEEP=1 make demo  keep the cluster for inspection"
+	@echo golden-path-platform
+	@$(PY) -c "print()"
+	@echo   make demo         scaffold -> kind -> ArgoCD -> scorecard (~2-3 min once images are cached)
+	@echo   make demo-local   scaffold -> scorecard -> runbook lint, no cluster (~1s)
+	@$(PY) -c "print()"
+	@echo   make scaffold     scaffold services/$(SERVICE) from template.yaml
+	@echo   make describe     print the template parameters and steps
+	@echo   make scorecard    pass/fail table for every service
+	@echo   make runbooks     lint every runbook (fails CI on drift)
+	@echo   make check        runbooks + scorecard, the gate CI runs
+	@$(PY) -c "print()"
+	@echo   make down         delete the kind cluster
+	@echo   make clean        remove .demo and the scaffolded demo service
+	@$(PY) -c "print()"
+	@echo   KEEP=1 make demo  keep the cluster for inspection
 
 demo:
 	$(PY) scripts/demo.py $(if $(KEEP),--keep,)
@@ -52,8 +55,7 @@ runbooks:
 	$(PY) tools/runbook_lint.py
 
 check: runbooks scorecard
-	@echo ""
-	@echo "golden path checks passed (required scorecard checks + runbook lint)"
+	@echo golden path checks passed: required scorecard checks + runbook lint
 
 down:
 	-kind delete cluster --name golden-path

@@ -109,7 +109,7 @@ No `make`? `python scripts/demo.py` is exactly what `make demo` runs;
 ```bash
 make demo            # full path, deletes the kind cluster at the end
 KEEP=1 make demo     # leaves the cluster up for inspection
-make demo-local      # scaffold + scorecard + lint only (no docker, ~10s)
+make demo-local      # scaffold + scorecard + lint only (no docker, ~1s)
 make check           # the CI gate
 make scaffold SERVICE=billing-api
 make describe        # template parameters, for humans and agents
@@ -128,7 +128,8 @@ make describe        # template parameters, for humans and agents
 | 7 | deploy | ArgoCD reports `Synced Healthy`, Deployment rolls out |
 | 8 | verify | `/healthz` 200, `/readyz` 200, `/metrics` exposes counters, scorecard printed |
 
-Shape of the output (numbers depend on the machine):
+Shape of the output (numbers depend on the machine; this is one Windows 11
+laptop with warm Docker images):
 
 ```text
 [2/8] scaffold a new service from template.yaml
@@ -140,8 +141,11 @@ Shape of the output (numbers depend on the machine):
 [8/8] runtime check + scorecard
       GET /healthz  200 {"status":"ok","service":"demo-api","version":"0.1.0"}
 PROOF
-  argocd sync        4x.x s to Synced/Healthy
+  total wall clock   119.2s
 ```
+
+First run pulls the ArgoCD manifests and two base images, so budget ~4 minutes;
+later runs on the same machine took ~2 minutes end to end.
 
 ## The scorecard
 
