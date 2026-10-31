@@ -4,10 +4,9 @@
 #   make demo-local  same but without docker/kind (fast, CI-safe)
 #
 # Every target is a thin wrapper around a stdlib-only Python tool in tools/, so
-# the same command works on a laptop, in CI, and inside a container. Echo lines
-# avoid quotes and blank-line tricks because GNU make on Windows runs them
-# through cmd.exe, where `echo "x"` prints the quotes and `echo` prints
-# "ECHO is on.".
+# the same command works on a laptop, in CI, and inside a container. Help text
+# avoids quotes, blank-line tricks and shell metacharacters (> < ^ & |) because
+# GNU make on Windows runs recipes through cmd.exe, where `->` is a redirect.
 
 PY ?= python
 SERVICE ?= demo-api
@@ -22,8 +21,8 @@ SCORECARD = $(PY) tools/scorecard.py
 help:
 	@echo golden-path-platform
 	@$(PY) -c "print()"
-	@echo   make demo         scaffold -> kind -> ArgoCD -> scorecard (~2-3 min once images are cached)
-	@echo   make demo-local   scaffold -> scorecard -> runbook lint, no cluster (~1s)
+	@echo   make demo         scaffold, kind, ArgoCD, scorecard (about 2-3 min once images are cached)
+	@echo   make demo-local   scaffold, scorecard, runbook lint, no cluster (about 1s)
 	@$(PY) -c "print()"
 	@echo   make scaffold     scaffold services/$(SERVICE) from template.yaml
 	@echo   make describe     print the template parameters and steps
