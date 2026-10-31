@@ -360,13 +360,14 @@ def report() -> str:
 
 
 def cleanup(keep: bool) -> None:
+    try:
+        exists = cluster_exists()
+    except (OSError, DemoError):
+        return
+    if not exists:
+        return
     if keep:
         print("\ncluster kept: kind get clusters / kubectl -n golden-path get all")
-        return
-    try:
-        if not cluster_exists():
-            return
-    except (OSError, DemoError):
         return
     print("\nremoving the kind cluster (use --keep to inspect it next time)")
     run(["kind", "delete", "cluster", "--name", CLUSTER], check=False, timeout=300)

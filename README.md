@@ -84,9 +84,28 @@ repo). Rendered output:
 
 ## Run it
 
-Prerequisites: Docker (running), `kind`, `kubectl`, `git`, `make`, Python 3.11+.
-`helm` is only needed for `helm lint`. Nothing else is installed by the demo.
+### Prerequisites
 
+| Tool | Why | Windows 11 | WSL / Linux |
+|---|---|---|---|
+| Docker | builds images, hosts the kind node | Docker Desktop with the WSL2 backend, **running** (`docker info` must succeed) | Docker Engine, `docker info` must succeed |
+| `kind` >= 0.20 | the local cluster | `winget install -e --id Kubernetes.kind`, or download `kind-windows-amd64.exe`, rename it `kind.exe` and put it on `PATH` | `curl -Lo kind https://kind.sigs.k8s.io/dl/v0.24.0/kind-linux-amd64 && chmod +x kind && sudo mv kind /usr/local/bin/` |
+| `kubectl` | applies the generated Application | `winget install -e --id Kubernetes.kubectl` | `sudo apt install kubectl` or the official tarball |
+| `git` | builds the gitops repo | `winget install -e --id Git.Git` | `sudo apt install git` |
+| GNU `make` | `make demo` | `choco install make`, or run the demo from WSL | `sudo apt install make` |
+| Python 3.11+ | the scaffold, scorecard and linter | `winget install -e --id Python.Python.3.12` | `sudo apt install python3` |
+
+Also needed: ~4 GB free disk and outbound HTTPS on the first run (ArgoCD
+manifests, `python:3.12-slim`, `alpine:3.20`). On Windows the drive holding the
+repository must be shared with Docker Desktop (Settings -> Resources -> File
+sharing), because the cluster mounts `.demo/` to serve the gitops repo.
+
+No `make`? `python scripts/demo.py` is exactly what `make demo` runs; 
+`python scripts/demo.py --help` lists `--keep` and `--skip-cluster`.
+
+`helm` is only needed for `helm lint`, not for the demo.
+
+### Commands
 ```bash
 make demo            # full path, deletes the kind cluster at the end
 KEEP=1 make demo     # leaves the cluster up for inspection
