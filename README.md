@@ -253,25 +253,6 @@ auditable.
 10. **Agent gateway**: expose `scaffold` and `scorecard` through an MCP server so
     coding agents can request services with the same guardrails and audit trail.
 
-## Resume bullets
-
-Metrics are printed by the demo; the bracket shows where each number comes from.
-
-- Built a self-service golden path that takes a service from an empty directory
-  to **Synced/Healthy in Kubernetes in under 6 minutes** on a laptop, replacing a
-  multi-day manual checklist. `[make demo: "argocd sync …s" + "total wall clock"]`
-- Standardised **5 platform requirements** (owner, SLO, runbook, probes, limits)
-  across 4 services with an **8-check scorecard** enforced at scaffold time and
-  in CI; **100% of required checks green**, with 3 legacy gaps surfaced instead
-  of hidden. `[make scorecard: rows × columns, "0 required failure(s)"]`
-- Made runbooks machine-checkable: **4 structured runbooks** validated for
-  frontmatter, 6 required sections, ≥3 steps and a runnable rollback, with CI
-  failing on any drift. `[make runbooks: "all N runbook(s) valid"]`
-- Cut onboarding to one command: **17 artifacts per service** (chart, Dockerfile,
-  pipeline, ArgoCD Application, OTel wiring, SLO, runbook) plus agent-readable
-  `AGENTS.md`/`llms.txt` and a JSON receipt, so humans and coding agents follow
-  the same path. `[make demo: "rendered 17 files"]`
-
 ## Limitations
 
 - Not a Backstage deployment: the template is real, the UI is not. Steps after
